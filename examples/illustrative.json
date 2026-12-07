@@ -106,5 +106,11 @@
     "page": "docs/compute.md",
     "block": "azula compute push / pull [-r]",
     "reason": "Transfers dial a compute host and its VM. Resume, digest checks and defensive tar extraction are covered by src/compute/tests.rs and vm/e2e/cloud.sh."
+  },
+  {
+    "sha256": "e2e59fd1c3ca3d89",
+    "page": "docs/compute.md",
+    "block": "azula compute exec --detach http.server / ports / forward / curl",
+    "reason": "Every line dials a compute host and reaches a server in its VM. Flags are validated against --help by the surface layer; vm/e2e/cloud.sh runs the same sequence (ports lists the job's server, forward and curl fetch it), and src/compute/tests.rs covers forward's streams, reconnects and refusals."
   }
 ]

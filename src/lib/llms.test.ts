@@ -58,6 +58,8 @@ describe("computeQuickstart in llmsIndex", () => {
     expect(index).toContain("AZULA_COMPUTE_TOKEN");
     expect(index).toContain("npx -y @azula-app/cli compute exec -- uname -a");
     expect(index).toContain("npx -y @azula-app/cli compute push -r");
+    expect(index).toContain("npx -y @azula-app/cli compute forward 8080");
+    expect(index).not.toMatch(/ngrok http|localhost\.run -R/);
     expect(index).toContain("dns.iroh.link");
     expect(index).toContain("https://azula.app/docs/compute.md");
   });

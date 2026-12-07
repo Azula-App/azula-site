@@ -125,6 +125,40 @@ the destination, and device files.
 The public n0 relays limit how fast a single client can send. Big transfers
 over the relay slow down; that's the relay's fair-use limit, not a fault.
 
+## See a server your job started
+
+A dev server running in the VM is reachable from your sandbox without a
+public tunnel. Start it as a detached job, then forward its port:
+
+```sh
+azula compute exec --detach -- python3 -m http.server 8080
+azula compute ports                     # what's listening: port, address, pid, job, command
+azula compute forward 8080 &            # 127.0.0.1:8080 here → port 8080 in the VM
+curl http://127.0.0.1:8080/
+```
+
+- `forward` works like `ssh -L`. It listens on `127.0.0.1` in your sandbox and
+  carries each connection to the VM's loopback over the same iroh connection
+  the other commands use. `forward 3000:8080` picks a different local port,
+  and several specs share one `forward`. It runs until you stop it.
+- Only servers your jobs started can be reached: TCP sockets owned by the job
+  user and listening on all addresses or on loopback. Root-owned services in
+  the VM can't be reached.
+- `--bind 0.0.0.0` makes the forwarded port reachable from the sandbox's
+  network too, and `forward` prints a warning when it does.
+- If the connection drops, open connections close and the next one
+  reconnects (for up to `--reconnect`, 5 minutes by default).
+- Forwarding needs the `exec` op. Against a host whose azula predates it,
+  `forward` exits 125 and says to update azula on the host.
+
+When the host is the azula app on an Android phone, the phone also opens each
+job's server at the same port on its own `localhost`, for ports 1024 and up.
+A notification offers **Open**, which loads `http://localhost:PORT/` in the
+phone's browser, and **Close**. The port is only on the phone's loopback,
+never its Wi-Fi address. Any app on the phone can connect to it, though, so
+turn off "Open job ports on this phone" in the hosting settings if that
+matters.
+
 ## Several agents, several VMs
 
 - **Two agents, one VM.** Give each its own grant. Each sees and controls only
